@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>优胜studio · 点名结课</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f4f6fa; color:#1c2733; }
+  .wrap { max-width:720px; margin:0 auto; padding:16px 14px 90px; }
+  header { background:linear-gradient(135deg,#16324f,#1f4e79); color:#fff; border-radius:16px; padding:18px; margin-bottom:14px; }
+  header h1 { margin:0; font-size:21px; letter-spacing:.5px; }
+  header p { margin:6px 0 0; font-size:13px; opacity:.85; }
+  .stats { display:flex; gap:10px; margin-top:14px; }
+  .stat { flex:1; background:rgba(255,255,255,.13); border-radius:12px; padding:10px; text-align:center; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { font-size:12px; opacity:.85; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tab { flex:1; padding:11px; border:none; border-radius:12px; background:#e3e9f2; font-size:15px; font-weight:600; color:#44586e; cursor:pointer; }
+  .tab.on { background:#1f4e79; color:#fff; }
+  .bar { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .bar input[type=search], .bar select { flex:1; min-width:130px; padding:11px 12px; border:1px solid #ccd6e4; border-radius:12px; font-size:15px; background:#fff; }
+  .btn { border:none; border-radius:12px; padding:11px 16px; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-main { background:#e8a33d; color:#fff; }
+  .btn-blue { background:#1f4e79; color:#fff; }
+  .btn-ghost { background:#eef2f8; color:#44586e; }
+  .btn-danger { background:#fdecec; color:#c0392b; }
+  .card { background:#fff; border-radius:16px; padding:15px; margin-bottom:11px; box-shadow:0 1px 4px rgba(20,40,70,.07); }
+  .card .top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .name { font-size:18px; font-weight:700; }
+  .course { font-size:13px; color:#6b7d92; margin-top:3px; }
+  .remain { text-align:right; }
+  .remain b { font-size:24px; color:#1f4e79; }
+  .remain span { display:block; font-size:12px; color:#6b7d92; }
+  .remain.low b { color:#c0392b; }
+  .remain.zero b { color:#9aa7b8; }
+  .progress { height:8px; background:#e7edf5; border-radius:99px; margin:12px 0 6px; overflow:hidden; }
+  .progress i { display:block; height:100%; background:#e8a33d; border-radius:99px; }
+  .meta { font-size:13px; color:#6b7d92; }
+  .actions { display:flex; gap:8px; margin-top:12px; }
+  .actions .btn { flex:1; padding:13px 6px; font-size:15px; }
+  .btn-finish { background:#1f4e79; color:#fff; font-size:17px !important; }
+  .btn-finish:disabled { background:#b9c6d6; }
+  .rec { display:flex; justify-content:space-between; gap:10px; }
+  .rec .l b { font-size:16px; }
+  .rec .l div { font-size:13px; color:#6b7d92; margin-top:3px; }
+  .rec .r { text-align:right; }
+  .rec .r b { font-size:17px; color:#1f4e79; }
+  .rec .r b.plus { color:#1e8449; }
+  .empty { text-align:center; color:#8a99ae; padding:44px 16px; font-size:15px; line-height:1.7; }
+  .summary { background:#fff7ea; border:1px solid #f3ddba; border-radius:14px; padding:13px 15px; margin-bottom:12px; font-size:14px; line-height:1.8; }
+  .modal-bg { position:fixed; inset:0; background:rgba(15,30,50,.55); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .modal-bg.show { display:flex; }
+  .modal { background:#fff; width:100%; max-width:560px; border-radius:20px 20px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto; }
+  .modal h2 { margin:0 0 4px; font-size:19px; }
+  .modal .sub { color:#6b7d92; font-size:14px; margin-bottom:14px; }
+  label { display:block; font-size:14px; font-weight:600; margin:13px 0 6px; }
+  .modal input, .modal select, .modal textarea { width:100%; padding:12px; border:1px solid #ccd6e4; border-radius:12px; font-size:16px; background:#fff; }
+  .row { display:flex; gap:10px; } .row > div { flex:1; }
+  .modal .actions { margin-top:20px; }
+  .hint { font-size:13px; color:#8a99ae; margin-top:6px; }
+  .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:#16324f; color:#fff; padding:13px 20px; border-radius:99px; font-size:15px; transition:.25s; z-index:99; max-width:92vw; text-align:center; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .lock { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(160deg,#16324f,#1f4e79); }
+  .lock-box { background:#fff; border-radius:22px; padding:30px 24px; width:100%; max-width:380px; text-align:center; }
+  .lock-box h1 { font-size:21px; margin:0 0 6px; color:#16324f; }
+  .lock-box p { color:#6b7d92; font-size:14px; margin:0 0 20px; }
+  .lock-box input { width:100%; padding:15px; font-size:22px; text-align:center; letter-spacing:8px; border:1px solid #ccd6e4; border-radius:14px; }
+  .lock-box .btn { width:100%; padding:15px; margin-top:14px; font-size:17px; }
+  .err { color:#c0392b; font-size:14px; min-height:20px; margin-top:10px; }
+  .logout { background:none; border:none; color:#cfe0f2; font-size:13px; cursor:pointer; padding:4px; }
+  .head-row { display:flex; justify-content:space-between; align-items:flex-start; }
+  .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .filters select, .filters input { padding:11px; border:1px solid #ccd6e4; border-radius:12px; font-size:15px; background:#fff; width:100%; }
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock" style="display:none">
+  <div class="lock-box">
+    <h1>优胜studio · 点名结课</h1>
+    <p>请输入进入密码</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <button class="btn btn-blue" onclick="tryUnlock()">进入</button>
+    <div class="err" id="pinErr"></div>
+  </div>
+</div>
+
+<div id="app" class="wrap" style="display:none">
+  <header>
+    <div class="head-row">
+      <div>
+        <h1>优胜studio · 点名结课</h1>
+        <p>老师上完课，点学员卡片上的「结课」即可</p>
+      </div>
+      <button class="logout" onclick="lock()">锁定</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stStudents">0</b><span>在读学员</span></div>
+      <div class="stat"><b id="stRemain">0</b><span>剩余总课时</span></div>
+      <div class="stat"><b id="stMonth">0</b><span>本月已结课时</span></div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" id="tabStudents" onclick="switchTab('students')">学员名单</button>
+    <button class="tab" id="tabRecords" onclick="switchTab('records')">结课记录</button>
+  </div>
+
+  <div id="viewStudents">
+    <div class="bar">
+      <input type="search" id="search" placeholder="搜学员姓名" oninput="render()">
+      <select id="courseFilter" onchange="render()">
+        <option value="">全部课程</option>
+      </select>
+      <button class="btn btn-main" onclick="openStudentForm()">+ 添加学员</button>
+    </div>
+    <div id="studentList"></div>
+  </div>
+
+  <div id="viewRecords" style="display:none">
+    <div class="filters">
+      <input type="month" id="fMonth" onchange="render()">
+      <select id="fTeacher" onchange="render()"><option value="">全部老师</option></select>
+      <select id="fStudent" onchange="render()"><option value="">全部学员</option></select>
+      <button class="btn btn-ghost" onclick="exportCSV()">导出 Excel 表格</button>
+    </div>
+    <div class="summary" id="teacherSummary"></div>
+    <div id="recordList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://dravmtkoyolvtitxvffb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_6_H5Ol09-V9lvuLjxoN0xw_bE-UxSlL";
+const COURSES = ["Mindset 1vs1","初高中定制1vs1","雅思基础段1vs1","成人1vs1","成人小班"];
+
+let pin = localStorage.getItem("ys_pin") || "";
+let state = { students: [], records: [] };
+let version = 0;
+let tab = "students";
+let busy = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (Math.round(n * 10) / 10).toString();
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+async function rpc(fn, args) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let data = null; try { data = JSON.parse(text); } catch(e) {}
+  if (!res.ok) throw new Error((data && data.message) || text || ("HTTP " + res.status));
+  return data;
+}
+
+async function load() {
+  const r = await rpc("get_state", { p_pin: pin });
+  state = r.data; version = r.version;
+  if (!state.students) state.students = [];
+  if (!state.records) state.records = [];
+}
+
+async function save() {
+  try {
+    version = await rpc("save_state", { p_pin: pin, p_data: state, p_expected_version: version });
+    return true;
+  } catch (e) {
+    if (String(e.message).includes("VERSION_CONFLICT")) {
+      await load(); render();
+      toast("刚有人同时更新了数据，已刷新，请再点一次");
+      return false;
+    }
+    toast("保存失败，请检查网络后重试");
+    return false;
+  }
+}
+
+async function tryUnlock() {
+  pin = $("pinInput").value.trim();
+  if (!pin) return;
+  $("pinErr").textContent = "验证中…";
+  try {
+    await load();
+    localStorage.setItem("ys_pin", pin);
+    enter();
+  } catch (e) {
+    $("pinErr").textContent = String(e.message).includes("PIN_INVALID") ? "密码不正确，请重新输入" : "网络连接失败，请重试";
+  }
+}
+
+function lock() {
+  localStorage.removeItem("ys_pin"); pin = "";
+  $("app").style.display = "none"; $("lockScreen").style.display = "flex";
+  $("pinInput").value = ""; $("pinErr").textContent = "";
+}
+
+function enter() {
+  $("lockScreen").style.display = "none"; $("app").style.display = "block";
+  const cf = $("courseFilter");
+  COURSES.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; cf.appendChild(o); });
+  $("fMonth").value = today().slice(0,7);
+  render();
+}
+
+function switchTab(t) {
+  tab = t;
+  $("tabStudents").classList.toggle("on", t === "students");
+  $("tabRecords").classList.toggle("on", t === "records");
+  $("viewStudents").style.display = t === "students" ? "block" : "none";
+  $("viewRecords").style.display = t === "records" ? "block" : "none";
+  render();
+}
+
+function remainOf(s) { return Math.round((s.total - s.used) * 10) / 10; }
+
+function render() {
+  const month = today().slice(0,7);
+  $("stStudents").textContent = state.students.filter(s => remainOf(s) > 0).length;
+  $("stRemain").textContent = fmt(state.students.reduce((a,s) => a + Math.max(remainOf(s),0), 0));
+  $("stMonth").textContent = fmt(state.records.filter(r => r.type === "class" && r.date.startsWith(month)).reduce((a,r) => a + r.lessons, 0));
+  renderStudents(); renderRecords();
+}
+
+function renderStudents() {
+  const q = $("search").value.trim();
+  const cf = $("courseFilter").value;
+  let list = state.students.filter(s => (!q || s.name.includes(q)) && (!cf || s.course === cf));
+  list.sort((a,b) => (remainOf(a) <= 0) - (remainOf(b) <= 0) || a.name.localeCompare(b.name, "zh"));
+  if (!list.length) {
+    $("studentList").innerHTML = '<div class="empty">还没有学员<br>点右上角「+ 添加学员」录入第一位</div>';
+    return;
+  }
+  $("studentList").innerHTML = list.map(s => {
+    const remain = remainOf(s);
+    const pct = s.total > 0 ? Math.min(100, s.used / s.total * 100) : 0;
+    const cls = remain <= 0 ? "zero" : (remain <= 3 ? "low" : "");
+    return `<div class="card">
+      <div class="top">
+        <div><div class="name">${esc(s.name)}</div><div class="course">${esc(s.course)}${s.teacher ? " · " + esc(s.teacher) + "老师" : ""}</div></div>
+        <div class="remain ${cls}"><b>${fmt(Math.max(remain,0))}</b><span>${remain <= 0 ? "已结清" : remain <= 3 ? "剩余课时 · 提醒续费" : "剩余课时"}</span></div>
+      </div>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <div class="meta">总课时 ${fmt(s.total)} · 已上 ${fmt(s.used)}${s.note ? " · " + esc(s.note) : ""}</div>
+      <div class="actions">
+        <button class="btn btn-finish" ${remain <= 0 ? "disabled" : ""} onclick="openFinish('${s.id}')">结课</button>
+        <button class="btn btn-ghost" onclick="openTopup('${s.id}')">续费加课时</button>
+        <button class="btn btn-ghost" onclick="openStudentForm('${s.id}')">编辑</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderRecords() {
+  const teachers = [...new Set(state.records.map(r => r.teacher).filter(Boolean))];
+  const ft = $("fTeacher"), curT = ft.value;
+  ft.innerHTML = '<option value="">全部老师</option>' + teachers.map(t => `<option ${t===curT?"selected":""}>${esc(t)}</option>`).join("");
+  const fs = $("fStudent"), curS = fs.value;
+  fs.innerHTML = '<option value="">全部学员</option>' + state.students.map(s => `<option value="${s.id}" ${s.id===curS?"selected":""}>${esc(s.name)}</option>`).join("");
+
+  const month = $("fMonth").value, teacher = ft.value, studentId = fs.value;
+  let list = state.records.filter(r =>
+    (!month || r.date.startsWith(month)) &&
+    (!teacher || r.teacher === teacher) &&
+    (!studentId || r.studentId === studentId));
+  list.sort((a,b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+  const classRecs = list.filter(r => r.type === "class");
+  const byTeacher = {};
+  classRecs.forEach(r => { byTeacher[r.teacher || "未填老师"] = (byTeacher[r.teacher || "未填老师"] || 0) + r.lessons; });
+  const sumLines = Object.entries(byTeacher).map(([t,n]) => `${esc(t)}老师：<b>${fmt(n)}</b> 课时`).join("　");
+  $("teacherSummary").innerHTML = (month ? month + " " : "全部时间 ") +
+    `共结课 <b>${fmt(classRecs.reduce((a,r)=>a+r.lessons,0))}</b> 课时 / ${classRecs.length} 节` +
+    (sumLines ? "<br>" + sumLines : "");
+
+  if (!list.length) { $("recordList").innerHTML = '<div class="empty">这个筛选下没有记录</div>'; return; }
+  $("recordList").innerHTML = list.map(r => `<div class="card"><div class="rec">
+      <div class="l"><b>${esc(r.name)}</b>
+        <div>${r.date} · ${esc(r.course)}${r.teacher ? " · " + esc(r.teacher) + "老师" : ""}${r.note ? " · " + esc(r.note) : ""}</div></div>
+      <div class="r"><b class="${r.type==="topup"?"plus":""}">${r.type==="topup" ? "+" : "−"}${fmt(r.lessons)}</b>
+        <div><button class="btn btn-danger" style="padding:5px 10px;font-size:13px;margin-top:6px" onclick="deleteRecord('${r.id}')">撤销</button></div></div>
+    </div></div>`).join("");
+}
+
+function openModal(html) { $("modalBox").innerHTML = html; $("modalBg").classList.add("show"); }
+function closeModal() { $("modalBg").classList.remove("show"); }
+$("modalBg").addEventListener("click", e => { if (e.target.id === "modalBg") closeModal(); });
+
+function courseOptions(selected) {
+  return COURSES.map(c => `<option ${c===selected?"selected":""}>${c}</option>`).join("");
+}
+
+function openStudentForm(id) {
+  const s = state.students.find(x => x.id === id);
+  openModal(`<h2>${s ? "编辑学员" : "添加学员"}</h2><div class="sub">姓名、课程和总课时必填</div>
+    <label>学员姓名</label><input id="f_name" value="${s ? esc(s.name) : ""}" placeholder="如：Vikki">
+    <label>课程</label><select id="f_course">${courseOptions(s ? s.course : "")}</select>
+    <div class="row">
+      <div><label>购买总课时</label><input id="f_total" type="number" min="0" step="0.5" value="${s ? s.total : ""}" placeholder="如：20"></div>
+      <div><label>已上课时</label><input id="f_used" type="number" min="0" step="0.5" value="${s ? s.used : 0}"></div>
+    </div>
+    <div class="hint">新学员已上填 0；老学员把之前已经上掉的课时填进来</div>
+    <label>授课老师（可选）</label><input id="f_teacher" value="${s ? esc(s.teacher||"") : ""}" placeholder="如：小乔">
+    <label>备注（可选）</label><input id="f_note" value="${s ? esc(s.note||"") : ""}">
+    <div class="actions">
+      ${s ? `<button class="btn btn-danger" onclick="deleteStudent('${s.id}')">删除学员</button>` : ""}
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-blue" onclick="submitStudent('${s ? s.id : ""}')">保存</button>
+    </div>`);
+}
+
+async function submitStudent(id) {
+  if (busy) return;
+  const name = $("f_name").value.trim();
+  const total = parseFloat($("f_total").value), used = parseFloat($("f_used").value || 0);
+  if (!name || isNaN(total) || total < 0) { toast("请填姓名和总课时"); return; }
+  const data = { name, course: $("f_course").value, total, used,
+                 teacher: $("f_teacher").value.trim(), note: $("f_note").value.trim() };
+  if (id) Object.assign(state.students.find(x => x.id === id), data);
+  else state.students.push({ id: uid(), createdAt: Date.now(), ...data });
+  busy = true;
+  if (await save()) { closeModal(); render(); toast("已保存"); }
+  busy = false;
+}
+
+async function deleteStudent(id) {
+  const s = state.students.find(x => x.id === id);
+  if (!confirm(`确定删除学员「${s.name}」吗？结课记录会保留。`)) return;
+  state.students = state.students.filter(x => x.id !== id);
+  if (await save()) { closeModal(); render(); toast("已删除"); }
+}
+
+function openFinish(id) {
+  const s = state.students.find(x => x.id === id);
+  const lastTeacher = localStorage.getItem("ys_teacher") || s.teacher || "";
+  openModal(`<h2>结课 · ${esc(s.name)}</h2><div class="sub">${esc(s.course)} · 当前剩余 ${fmt(remainOf(s))} 课时</div>
+    <label>授课老师</label><input id="f_teacher" value="${esc(lastTeacher)}" placeholder="老师姓名">
+    <div class="row">
+      <div><label>上课日期</label><input id="f_date" type="date" value="${today()}"></div>
+      <div><label>扣课时</label><input id="f_lessons" type="number" min="0.5" step="0.5" value="1" oninput="previewRemain('${s.id}')"></div>
+    </div>
+    <div class="hint" id="remainPreview"></div>
+    <label>课堂备注（可选）</label><input id="f_note" placeholder="如：Unit 3 口语练习">
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-blue" onclick="submitFinish('${s.id}')">确认结课</button>
+    </div>`);
+  previewRemain(id);
+}
+
+function previewRemain(id) {
+  const s = state.students.find(x => x.id === id);
+  const n = parseFloat($("f_lessons").value || 0);
+  $("remainPreview").textContent = "扣完后剩余 " + fmt(Math.max(remainOf(s) - n, 0)) + " 课时" +
+    (remainOf(s) - n <= 3 && remainOf(s) - n > 0 ? "，记得提醒续费" : "");
+}
+
+async function submitFinish(id) {
+  if (busy) return;
+  const s = state.students.find(x => x.id === id);
+  const teacher = $("f_teacher").value.trim();
+  const lessons = parseFloat($("f_lessons").value);
+  const date = $("f_date").value || today();
+  if (!teacher) { toast("请填授课老师"); return; }
+  if (isNaN(lessons) || lessons <= 0) { toast("扣课时要大于 0"); return; }
+  if (lessons > remainOf(s)) { toast("剩余课时不够扣，请先续费"); return; }
+  localStorage.setItem("ys_teacher", teacher);
+  s.used = Math.round((s.used + lessons) * 10) / 10;
+  state.records.push({ id: uid(), studentId: s.id, name: s.name, course: s.course,
+    teacher, date, lessons, note: $("f_note").value.trim(), type: "class", createdAt: Date.now() });
+  busy = true;
+  if (await save()) {
+    closeModal(); render();
+    toast(`结课成功，${s.name} 剩余 ${fmt(remainOf(s))} 课时`);
+  } else { await load(); render(); }
+  busy = false;
+}
+
+function openTopup(id) {
+  const s = state.students.find(x => x.id === id);
+  openModal(`<h2>续费加课时 · ${esc(s.name)}</h2><div class="sub">${esc(s.course)} · 当前剩余 ${fmt(remainOf(s))} 课时</div>
+    <label>增加课时</label><input id="f_lessons" type="number" min="0.5" step="0.5" placeholder="如：20">
+    <label>备注（可选）</label><input id="f_note" placeholder="如：微信续费">
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-blue" onclick="submitTopup('${s.id}')">确认增加</button>
+    </div>`);
+}
+
+async function submitTopup(id) {
+  if (busy) return;
+  const s = state.students.find(x => x.id === id);
+  const lessons = parseFloat($("f_lessons").value);
+  if (isNaN(lessons) || lessons <= 0) { toast("请填增加的课时"); return; }
+  s.total = Math.round((s.total + lessons) * 10) / 10;
+  state.records.push({ id: uid(), studentId: s.id, name: s.name, course: s.course,
+    teacher: "", date: today(), lessons, note: $("f_note").value.trim(), type: "topup", createdAt: Date.now() });
+  busy = true;
+  if (await save()) { closeModal(); render(); toast(`已增加，${s.name} 剩余 ${fmt(remainOf(s))} 课时`); }
+  else { await load(); render(); }
+  busy = false;
+}
+
+async function deleteRecord(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!confirm(`撤销这条${r.type === "topup" ? "续费" : "结课"}记录吗？课时会自动${r.type === "topup" ? "扣回" : "加回"}。`)) return;
+  const s = state.students.find(x => x.id === r.studentId);
+  if (s) {
+    if (r.type === "topup") s.total = Math.round((s.total - r.lessons) * 10) / 10;
+    else s.used = Math.round((s.used - r.lessons) * 10) / 10;
+  }
+  state.records = state.records.filter(x => x.id !== id);
+  if (await save()) { render(); toast("已撤销"); }
+  else { await load(); render(); }
+}
+
+function exportCSV() {
+  const month = $("fMonth").value;
+  let list = state.records.filter(r => !month || r.date.startsWith(month));
+  list.sort((a,b) => a.date.localeCompare(b.date));
+  const rows = [["日期","学员","课程","老师","类型","课时","备注"]];
+  list.forEach(r => rows.push([r.date, r.name, r.course, r.teacher, r.type === "topup" ? "续费" : "结课", r.lessons, r.note || ""]));
+  const csv = "﻿" + rows.map(row => row.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "优胜studio结课记录" + (month ? "-" + month : "") + ".csv";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+$("pinInput").addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+
+(async () => {
+  if (pin) {
+    try { await load(); enter(); return; } catch(e) { pin = ""; }
+  }
+  $("lockScreen").style.display = "flex";
+})();
+</script>
+</body>
+</html>
