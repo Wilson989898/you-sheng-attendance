@@ -61,13 +61,24 @@
   .hint { font-size:13px; color:#8a99ae; margin-top:6px; }
   .toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:#16324f; color:#fff; padding:13px 20px; border-radius:99px; font-size:15px; transition:.25s; z-index:99; max-width:92vw; text-align:center; }
   .toast.show { transform:translateX(-50%) translateY(0); }
-  .lock { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:linear-gradient(160deg,#16324f,#1f4e79); }
-  .lock-box { background:#fff; border-radius:22px; padding:30px 24px; width:100%; max-width:380px; text-align:center; }
-  .lock-box h1 { font-size:21px; margin:0 0 6px; color:#16324f; }
-  .lock-box p { color:#6b7d92; font-size:14px; margin:0 0 20px; }
-  .lock-box input { width:100%; padding:15px; font-size:22px; text-align:center; letter-spacing:8px; border:1px solid #ccd6e4; border-radius:14px; }
-  .lock-box .btn { width:100%; padding:15px; margin-top:14px; font-size:17px; }
-  .err { color:#c0392b; font-size:14px; min-height:20px; margin-top:10px; }
+  .lock { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 20px; position:relative; overflow:hidden; background:radial-gradient(900px 600px at 85% -10%, rgba(201,162,39,.28), transparent 60%), radial-gradient(700px 700px at -20% 110%, rgba(31,78,121,.9), transparent 60%), linear-gradient(165deg,#081426 0%,#0e2a4a 55%,#16324f 100%); }
+  .lock::before { content:""; position:absolute; width:520px; height:520px; border:1.5px solid rgba(201,162,39,.25); border-radius:50%; top:-260px; right:-180px; }
+  .lock::after { content:""; position:absolute; width:340px; height:340px; border:1.5px solid rgba(255,255,255,.10); border-radius:50%; bottom:-170px; left:-120px; }
+  .lock-inner { position:relative; z-index:1; width:100%; max-width:400px; text-align:center; color:#f5efe0; }
+  .lock-badge { display:inline-block; font-size:12px; letter-spacing:4px; color:#e8c766; border:1px solid rgba(232,199,102,.55); border-radius:99px; padding:7px 16px 7px 20px; margin-bottom:26px; }
+  .lock-brand { font-size:46px; font-weight:800; letter-spacing:1px; margin:0; line-height:1.15; }
+  .lock-brand span { color:#e8c766; }
+  .lock-tag { margin:14px 0 0; font-size:15px; letter-spacing:6px; color:rgba(245,239,224,.75); }
+  .lock-line { width:56px; height:3px; background:#c9a227; border-radius:99px; margin:30px auto 34px; }
+  .lock-box { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:26px; padding:28px 24px 22px; box-shadow:0 24px 60px rgba(0,0,0,.35); }
+  .lock-box p { color:rgba(245,239,224,.8); font-size:14px; letter-spacing:2px; margin:0 0 18px; }
+  .lock-box input { width:100%; padding:16px 12px 16px 20px; font-size:26px; font-weight:700; text-align:center; letter-spacing:14px; color:#fff; background:rgba(8,20,38,.55); border:1.5px solid rgba(255,255,255,.22); border-radius:16px; outline:none; transition:border-color .2s, box-shadow .2s; }
+  .lock-box input::placeholder { color:rgba(255,255,255,.28); }
+  .lock-box input:focus { border-color:#c9a227; box-shadow:0 0 0 4px rgba(201,162,39,.18); }
+  .lock-box .btn { width:100%; padding:16px; margin-top:16px; font-size:17px; font-weight:700; letter-spacing:6px; color:#081426; background:linear-gradient(135deg,#e8c766,#c9a227); border-radius:16px; box-shadow:0 10px 26px rgba(201,162,39,.35); }
+  .lock-box .btn:active { transform:scale(.985); }
+  .err { color:#ffb3a7; font-size:14px; min-height:20px; margin-top:12px; }
+  .lock-foot { margin-top:28px; font-size:12px; letter-spacing:3px; color:rgba(245,239,224,.45); }
   .logout { background:none; border:none; color:#cfe0f2; font-size:13px; cursor:pointer; padding:4px; }
   .head-row { display:flex; justify-content:space-between; align-items:flex-start; }
   .filters { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
@@ -77,12 +88,18 @@
 <body>
 
 <div id="lockScreen" class="lock" style="display:none">
-  <div class="lock-box">
-    <h1>优胜studio · 点名结课</h1>
-    <p>请输入进入密码</p>
-    <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
-    <button class="btn btn-blue" onclick="tryUnlock()">进入</button>
-    <div class="err" id="pinErr"></div>
+  <div class="lock-inner">
+    <div class="lock-badge">TEACHER ONLY</div>
+    <h1 class="lock-brand">优胜<span>studio</span></h1>
+    <p class="lock-tag">点 名 结 课</p>
+    <div class="lock-line"></div>
+    <div class="lock-box">
+      <p>请输入进入密码</p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+      <button class="btn" onclick="tryUnlock()">进 入</button>
+      <div class="err" id="pinErr"></div>
+    </div>
+    <div class="lock-foot">开口那一刻 · 世界就接通了</div>
   </div>
 </div>
 
