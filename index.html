@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>优胜studio · 点名结课</title>
+<title>NextBand 新阶语言工作室 · 点名结课</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#f4f6fa; color:#1c2733; }
@@ -90,8 +90,8 @@
 <div id="lockScreen" class="lock" style="display:none">
   <div class="lock-inner">
     <div class="lock-badge">TEACHER ONLY</div>
-    <h1 class="lock-brand">优胜<span>studio</span></h1>
-    <p class="lock-tag">点 名 结 课</p>
+    <h1 class="lock-brand">Next<span>Band</span></h1>
+    <p class="lock-tag">新 阶 语 言 工 作 室</p>
     <div class="lock-line"></div>
     <div class="lock-box">
       <p>请输入进入密码</p>
@@ -99,7 +99,7 @@
       <button class="btn" onclick="tryUnlock()">进 入</button>
       <div class="err" id="pinErr"></div>
     </div>
-    <div class="lock-foot">开口那一刻 · 世界就接通了</div>
+    <div class="lock-foot">雅思 · 成人口语 · 国际考试</div>
   </div>
 </div>
 
@@ -107,7 +107,7 @@
   <header>
     <div class="head-row">
       <div>
-        <h1>优胜studio · 点名结课</h1>
+        <h1>NextBand 新阶 · 点名结课</h1>
         <p>老师上完课，点学员卡片上的「结课」即可</p>
       </div>
       <button class="logout" onclick="lock()">锁定</button>
@@ -471,7 +471,7 @@ function exportCSV() {
   const csv = "﻿" + rows.map(row => row.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = "优胜studio结课记录" + (month ? "-" + month : "") + ".csv";
+  a.download = "NextBand新阶结课记录" + (month ? "-" + month : "") + ".csv";
   a.click(); URL.revokeObjectURL(a.href);
 }
 
