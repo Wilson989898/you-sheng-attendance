@@ -136,6 +136,11 @@
   </div>
 
   <div id="viewRecords" style="display:none">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="setMonth(0)">本月</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="setMonth(-1)">上月</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="setMonth(null)">全部时间</button>
+    </div>
     <div class="filters">
       <input type="month" id="fMonth" onchange="render()">
       <select id="fTeacher" onchange="render()"><option value="">全部老师</option></select>
@@ -283,6 +288,13 @@ function renderStudents() {
   }).join("");
 }
 
+function setMonth(offset) {
+  if (offset === null) { $("fMonth").value = ""; }
+  else { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset);
+    $("fMonth").value = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+  render();
+}
+
 function renderRecords() {
   const teachers = [...new Set(state.records.map(r => r.teacher).filter(Boolean))];
   const ft = $("fTeacher"), curT = ft.value;
@@ -301,9 +313,13 @@ function renderRecords() {
   const byTeacher = {};
   classRecs.forEach(r => { byTeacher[r.teacher || "未填老师"] = (byTeacher[r.teacher || "未填老师"] || 0) + r.lessons; });
   const sumLines = Object.entries(byTeacher).map(([t,n]) => `${esc(t)}老师：<b>${fmt(n)}</b> 课时`).join("　");
+  const byStudent = {};
+  classRecs.forEach(r => { byStudent[r.name] = (byStudent[r.name] || 0) + r.lessons; });
+  const stuLines = Object.entries(byStudent).map(([t,n]) => `${esc(t)}：<b>${fmt(n)}</b> 课时`).join("　");
   $("teacherSummary").innerHTML = (month ? month + " " : "全部时间 ") +
     `共结课 <b>${fmt(classRecs.reduce((a,r)=>a+r.lessons,0))}</b> 课时 / ${classRecs.length} 节` +
-    (sumLines ? "<br>" + sumLines : "");
+    (sumLines ? "<br>按老师：" + sumLines : "") +
+    (stuLines ? "<br>按学员：" + stuLines : "");
 
   if (!list.length) { $("recordList").innerHTML = '<div class="empty">这个筛选下没有记录</div>'; return; }
   $("recordList").innerHTML = list.map(r => `<div class="card"><div class="rec">
@@ -447,8 +463,8 @@ async function deleteRecord(id) {
 }
 
 function exportCSV() {
-  const month = $("fMonth").value;
-  let list = state.records.filter(r => !month || r.date.startsWith(month));
+  const month = $("fMonth").value, teacher = $("fTeacher").value, studentId = $("fStudent").value;
+  let list = state.records.filter(r => (!month || r.date.startsWith(month)) && (!teacher || r.teacher === teacher) && (!studentId || r.studentId === studentId));
   list.sort((a,b) => a.date.localeCompare(b.date));
   const rows = [["日期","学员","课程","老师","类型","课时","备注"]];
   list.forEach(r => rows.push([r.date, r.name, r.course, r.teacher, r.type === "topup" ? "续费" : "结课", r.lessons, r.note || ""]));
